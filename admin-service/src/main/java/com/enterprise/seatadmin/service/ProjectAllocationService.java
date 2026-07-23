@@ -2,6 +2,8 @@ package com.enterprise.seatadmin.service;
 
 import com.enterprise.seatadmin.common.Exceptions;
 import com.enterprise.seatadmin.common.UuidV7;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.namedparam.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +18,11 @@ import static com.enterprise.seatadmin.dto.AllocationModels.*;
 @Service
 public class ProjectAllocationService {
     private final NamedParameterJdbcTemplate jdbc;
-    public ProjectAllocationService(NamedParameterJdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final ObjectMapper json;
+    public ProjectAllocationService(NamedParameterJdbcTemplate jdbc, ObjectMapper json) {
+        this.jdbc = jdbc;
+        this.json = json;
+    }
 
     @Transactional
     public ProjectView createProject(ProjectRequest request) {
@@ -66,7 +72,9 @@ public class ProjectAllocationService {
         jdbc.update("INSERT INTO project_allocations(id,project_id,site_id,allocation_type,total_seats,effective_from,effective_to,status,change_reason,created_by,created_at,updated_at,version) VALUES(:id,:project,:site,:type,:total,:from,:to,'ACTIVE',:reason,:principal,:now,:now,0)",p);
         SqlParameterSource[] batch=seatIds.stream().map(seatId->new MapSqlParameterSource().addValue("allocation",bytes(id)).addValue("seat",bytes(seatId)).addValue("now",Timestamp.from(now)).addValue("principal",principal)).toArray(SqlParameterSource[]::new);
         jdbc.batchUpdate("INSERT INTO project_allocation_seats(allocation_id,seat_id,assigned_at,assigned_by) VALUES(:allocation,:seat,:now,:principal)",batch);
-        return allocation(id);
+        AllocationView result = allocation(id);
+        allocationEvent("ProjectAllocationCreated", result, request.reason());
+        return result;
     }
 
     @Transactional(readOnly=true)
@@ -113,7 +121,10 @@ public class ProjectAllocationService {
         int changed=jdbc.update("UPDATE project_allocations SET total_seats=:remaining,status=CASE WHEN :remaining=0 THEN 'CANCELLED' ELSE status END,change_reason=:reason,updated_at=:now,version=version+1 WHERE id=:id AND version=:version",
                 new MapSqlParameterSource().addValue("remaining",remainingSeats).addValue("reason",request.reason().trim()).addValue("now",Timestamp.from(now)).addValue("id",bytes(id)).addValue("version",version));
         if(changed==0) throw new Exceptions.Conflict("Allocation was modified by another administrator");
-        return allocation(id);
+        AllocationView result = allocation(id);
+        allocationEvent(remainingSeats == 0 ? "ProjectAllocationInactive" : "ProjectAllocationModified",
+                result, request.reason());
+        return result;
     }
 
     @Transactional
@@ -122,7 +133,9 @@ public class ProjectAllocationService {
         Instant now=Instant.now(); int changed=jdbc.update("UPDATE project_allocations SET status='CANCELLED',total_seats=0,change_reason=:reason,updated_at=:now,version=version+1 WHERE id=:id AND version=:version",new MapSqlParameterSource().addValue("reason",reason).addValue("now",Timestamp.from(now)).addValue("id",bytes(id)).addValue("version",version));
         if(changed==0) throw new Exceptions.Conflict("Allocation was modified by another administrator");
         jdbc.update("UPDATE project_allocation_seats SET released_at=:now,release_reason=:reason WHERE allocation_id=:id AND released_at IS NULL",new MapSqlParameterSource().addValue("now",Timestamp.from(now)).addValue("reason",reason).addValue("id",bytes(id)));
-        return allocation(id);
+        AllocationView result = allocation(id);
+        allocationEvent("ProjectAllocationInactive", result, reason);
+        return result;
     }
 
     private void validateRequest(UUID projectId,AllocationRequest r){
@@ -143,6 +156,41 @@ public class ProjectAllocationService {
             GROUP BY pa.id,p.project_code,p.name,st.name
             """,Map.of("id",bytes(id)),rs->{if(!rs.next())throw new Exceptions.NotFound("Allocation not found");return view(rs);});}
     private AllocationView view(java.sql.ResultSet rs)throws java.sql.SQLException{String codes=rs.getString("seat_codes");return new AllocationView(uuid(rs.getBytes("id")),uuid(rs.getBytes("project_id")),rs.getString("project_code"),rs.getString("project_name"),uuid(rs.getBytes("site_id")),rs.getString("facility_name"),rs.getString("allocation_type"),rs.getInt("total_seats"),rs.getObject("effective_from",LocalDate.class),rs.getObject("effective_to",LocalDate.class),rs.getString("status"),codes==null?List.of():List.of(codes.split(",")),rs.getString("created_by"),rs.getLong("version"));}
+    private void allocationEvent(String eventType, AllocationView allocation, String reason) {
+        UUID eventId = UuidV7.generate();
+        Instant now = Instant.now();
+        List<String> recipients = jdbc.queryForList("""
+                SELECT email FROM project_members
+                WHERE project_id=:project AND status='ACTIVE' ORDER BY employee_id
+                """, Map.of("project", bytes(allocation.projectId())), String.class);
+        Map<String,Object> payload = new LinkedHashMap<>();
+        payload.put("eventId", eventId);
+        payload.put("eventType", eventType);
+        payload.put("occurredAt", now);
+        payload.put("recipientEmails", recipients);
+        payload.put("allocationId", allocation.id());
+        payload.put("projectId", allocation.projectId());
+        payload.put("projectCode", allocation.projectCode());
+        payload.put("projectName", allocation.projectName());
+        payload.put("facilityName", allocation.facilityName());
+        payload.put("allocationType", allocation.allocationType());
+        payload.put("seatCodes", allocation.seatCodes());
+        payload.put("effectiveFrom", allocation.effectiveFrom());
+        payload.put("effectiveTo", allocation.effectiveTo());
+        payload.put("status", allocation.status());
+        payload.put("reason", reason);
+        try {
+            jdbc.update("""
+                    INSERT INTO admin_outbox_events(id,aggregate_id,event_type,payload,created_at)
+                    VALUES(:id,:aggregate,:type,:payload,:created)
+                    """, new MapSqlParameterSource()
+                    .addValue("id", bytes(eventId)).addValue("aggregate", bytes(allocation.id()))
+                    .addValue("type", eventType).addValue("payload", json.writeValueAsString(payload))
+                    .addValue("created", Timestamp.from(now)));
+        } catch (JacksonException ex) {
+            throw new IllegalStateException("Could not serialize allocation event", ex);
+        }
+    }
     private byte[] bytes(UUID value){return ByteBuffer.allocate(16).putLong(value.getMostSignificantBits()).putLong(value.getLeastSignificantBits()).array();}
     private UUID uuid(byte[] value){ByteBuffer b=ByteBuffer.wrap(value);return new UUID(b.getLong(),b.getLong());}
 }

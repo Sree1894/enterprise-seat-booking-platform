@@ -100,9 +100,21 @@ public class BookingProcessor {
 
     private void event(Booking b, String type) {
         try {
-            outbox.save(new OutboxEvent(b.getId(), type, json.writeValueAsString(Map.of(
-                    "eventId", UuidV7.generate(), "bookingId", b.getId(), "employeeId", b.getEmployeeId(),
-                    "status", b.getStatus(), "seatId", Objects.toString(b.getSeatId(), ""), "occurredAt", clock.instant())), clock.instant()));
+            Map<String,Object> payload = new LinkedHashMap<>();
+            payload.put("eventId", UuidV7.generate());
+            payload.put("eventType", type);
+            payload.put("bookingId", b.getId());
+            payload.put("employeeId", b.getEmployeeId());
+            payload.put("projectId", b.getProjectId());
+            payload.put("siteId", b.getSiteId());
+            payload.put("bookingDate", b.getBookingDate());
+            payload.put("slot", b.getSlot());
+            payload.put("status", b.getStatus());
+            payload.put("seatId", Objects.toString(b.getSeatId(), ""));
+            payload.put("seatNumber", Objects.toString(b.getSeatNumber(), ""));
+            payload.put("failureReason", Objects.toString(b.getFailureReason(), ""));
+            payload.put("occurredAt", clock.instant());
+            outbox.save(new OutboxEvent(b.getId(), type, json.writeValueAsString(payload), clock.instant()));
         } catch (JacksonException e) {
             throw new IllegalStateException("Could not serialize outbox event", e);
         }

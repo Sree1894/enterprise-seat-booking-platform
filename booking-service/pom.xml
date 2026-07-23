@@ -11,8 +11,6 @@
     <artifactId>booking-service</artifactId>
     <name>booking-service</name>
     <description>Asynchronous enterprise employee seat booking service</description>
-    <!-- Kafka is intentionally excluded from this module. Notification transport
-         will be implemented in the future notification-service module. -->
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -31,8 +29,8 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>

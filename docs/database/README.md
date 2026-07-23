@@ -1,6 +1,10 @@
 # Enterprise database model
 
-Each microservice owns its MySQL schema and credentials. Cross-service IDs are stored as scalar values; there are no foreign keys across schemas. Kafka events keep local projections synchronized.
+Each microservice owns its MySQL schema and credentials. Cross-service IDs are
+stored as scalar values; there are no foreign keys across schemas. During the
+POC, committed outbox events are forwarded between services over REST. The
+transport-neutral event contract can move to Kafka after the workflows are
+finalized.
 
 | Schema | Owner | Main responsibility |
 |---|---|---|

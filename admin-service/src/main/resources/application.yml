@@ -16,11 +16,6 @@ spring:
       hibernate.jdbc.batch_size: 100
       hibernate.order_inserts: true
       hibernate.order_updates: true
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    producer:
-      acks: all
-      properties.enable.idempotence: true
 server:
   port: ${ADMIN_SERVICE_PORT:9040}
   shutdown: graceful
@@ -35,6 +30,10 @@ springdoc:
   api-docs:
     path: /v3/api-docs
 admin:
+  events:
+    publish-delay-ms: ${ADMIN_EVENT_PUBLISH_DELAY_MS:1000}
   cache:
     maximum-size: ${ADMIN_CACHE_MAX_SIZE:10000}
     ttl-seconds: ${ADMIN_CACHE_TTL_SECONDS:60}
+notification-service:
+  base-url: ${NOTIFICATION_SERVICE_BASE_URL:http://127.0.0.1:9042}

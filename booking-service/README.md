@@ -20,4 +20,9 @@ curl -i -X POST http://localhost:9041/api/v1/bookings \
 curl http://localhost:9041/api/v1/bookings/{bookingId}
 ```
 
-Seat inventory is a local projection owned temporarily by this service. The future Admin Service integration can update it when seat allocations change. Confirmed and rejected results are stored in a transactional outbox. A future Notification Service can choose its own transport and must deduplicate messages by `eventId`.
+Seat inventory is a local projection owned temporarily by this service. The Admin
+Service integration can update it when seat allocations change. Booking results
+are stored in a transactional outbox and forwarded to the Notification Service
+over REST. The Notification Service deduplicates delivery by event ID, channel
+and recipient. Kafka can replace this POC transport without changing the event
+contract or email delivery pipeline.
