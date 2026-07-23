@@ -1,0 +1,39 @@
+import { api } from './client';
+import type { AdminJob, AllocationPreview, AllocationSeat, ApiResponse, CapacityRow, Organization, PageResponse, Project, ProjectAllocation, Resource, Seat, SeatInventoryItem } from '../types/api';
+
+const data = <T>(response: { data: ApiResponse<T> }) => response.data.data;
+
+export const adminApi = {
+  organizations: async () => data(await api.get<ApiResponse<PageResponse<Organization>>>('/organizations', { params: { page: 0, size: 100 } })),
+  createOrganization: async (body: { code: string; name: string; defaultTimezone: string }) => data(await api.post<ApiResponse<Organization>>('/organizations', body)),
+  locations: async (orgId: string) => data(await api.get<ApiResponse<PageResponse<Resource>>>(`/organizations/${orgId}/locations`, { params: { page: 0, size: 100 } })),
+  createLocation: async (orgId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Resource>>(`/organizations/${orgId}/locations`, body)),
+  facilities: async (locationId: string) => data(await api.get<ApiResponse<PageResponse<Resource>>>(`/locations/${locationId}/facilities`, { params: { page: 0, size: 100 } })),
+  createFacility: async (locationId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Resource>>(`/locations/${locationId}/facilities`, body)),
+  blocks: async (facilityId: string) => data(await api.get<ApiResponse<Resource[]>>(`/facilities/${facilityId}/blocks`)),
+  createBlock: async (facilityId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Resource>>(`/facilities/${facilityId}/blocks`, body)),
+  floors: async (blockId: string) => data(await api.get<ApiResponse<Resource[]>>(`/blocks/${blockId}/floors`)),
+  createFloor: async (blockId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Resource>>(`/blocks/${blockId}/floors`, body)),
+  zones: async (floorId: string) => data(await api.get<ApiResponse<Resource[]>>(`/floors/${floorId}/zones`)),
+  createZone: async (floorId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Resource>>(`/floors/${floorId}/zones`, body)),
+  updateResource: async (type: string, resource: Resource, body: Record<string, unknown>) => data(await api.put<ApiResponse<Resource>>(`/${type}/${resource.id}`, body, { headers: { 'If-Match': resource.version } })),
+  deactivateResource: async (type: string, resource: Resource) => data(await api.delete<ApiResponse<Resource>>(`/${type}/${resource.id}`, { headers: { 'If-Match': resource.version } })),
+  changeResourceStatus: async (type: string, resource: Resource, action: 'activate' | 'deactivate') => data(await api.post<ApiResponse<Resource>>(`/${type}/${resource.id}/${action}`, undefined, { headers: { 'If-Match': resource.version } })),
+  capacity: async (params: Record<string, string | undefined> = {}) => data(await api.get<ApiResponse<CapacityRow[]>>('/seat-capacity/by-zone', { params })),
+  seats: async (floorId: string, page = 0, size = 100) => data(await api.get<ApiResponse<PageResponse<Seat>>>('/seats', { params: { floorId, page, size } })),
+  seatInventory: async (params: Record<string, string | number | boolean | undefined>) => data(await api.get<ApiResponse<PageResponse<SeatInventoryItem>>>('/seats/inventory', { params })),
+  previewSeats: async (floorId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Seat[]>>(`/floors/${floorId}/seats/bulk-preview`, body)),
+  generateSeats: async (floorId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Seat[]>>(`/floors/${floorId}/seats/bulk`, body)),
+  changeSeatStatus: async (seat: Seat, action: 'activate' | 'deactivate' | 'retire') => data(await api.post<ApiResponse<Seat>>(`/seats/${seat.id}/${action}`, undefined, { headers: { 'If-Match': seat.version } })),
+  submitJob: async (path: 'hr-syncs' | 'seat-capacity/exports' | 'audit-exports' | 'seat-imports' | 'odc-merges', parameters: Record<string, unknown>) => data(await api.post<ApiResponse<AdminJob>>(`/${path}`, { parameters })),
+  getJob: async (id: string) => data(await api.get<ApiResponse<AdminJob>>(`/admin-jobs/${id}`)),
+  cancelJob: async (id: string) => data(await api.post<ApiResponse<AdminJob>>(`/admin-jobs/${id}/cancel`)),
+  projects: async (organizationId: string) => data(await api.get<ApiResponse<Project[]>>(`/organizations/${organizationId}/projects`)),
+  createProject: async (organizationId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Project>>(`/organizations/${organizationId}/projects`, body)),
+  previewAllocation: async (projectId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<AllocationPreview>>(`/projects/${projectId}/allocations/preview`, body)),
+  createAllocation: async (projectId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<ProjectAllocation>>(`/projects/${projectId}/allocations`, body)),
+  allocations: async (projectId: string) => data(await api.get<ApiResponse<ProjectAllocation[]>>(`/projects/${projectId}/allocations`)),
+  allocationSeats: async (allocationId: string) => data(await api.get<ApiResponse<AllocationSeat[]>>(`/project-allocations/${allocationId}/seats`)),
+  releaseAllocationSeats: async (allocation: ProjectAllocation, seatIds: string[], reason: string) => data(await api.post<ApiResponse<ProjectAllocation>>(`/project-allocations/${allocation.id}/seats/release`, { seatIds, reason }, { headers: { 'If-Match': allocation.version } })),
+  releaseAllocation: async (allocation: ProjectAllocation, reason: string) => data(await api.post<ApiResponse<ProjectAllocation>>(`/project-allocations/${allocation.id}/release`, { reason }, { headers: { 'If-Match': allocation.version } })),
+};
