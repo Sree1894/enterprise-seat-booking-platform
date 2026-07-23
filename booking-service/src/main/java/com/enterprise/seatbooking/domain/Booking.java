@@ -103,6 +103,33 @@ public class Booking {
         updatedAt = now;
     }
 
+    public void expire(Instant now) {
+        status = BookingStatus.EXPIRED;
+        failureReason = "The temporary seat hold expired before confirmation. Please select the seat again.";
+        processedAt = now;
+        updatedAt = now;
+    }
+
+    public void modify(String siteId, LocalDate date, String slot, UUID preferredSeatId, Instant now) {
+        this.siteId = siteId;
+        this.bookingDate = date;
+        this.slot = slot;
+        this.preferredSeatId = preferredSeatId;
+        this.seatId = null;
+        this.seatNumber = null;
+        this.failureReason = null;
+        this.processedAt = null;
+        this.status = BookingStatus.RECEIVED;
+        this.nextAttemptAt = now;
+        this.updatedAt = now;
+    }
+
+    public void cancel(Instant now) {
+        status = BookingStatus.CANCELLED;
+        processedAt = now;
+        updatedAt = now;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -158,4 +185,6 @@ public class Booking {
     public Instant getProcessedAt() {
         return processedAt;
     }
+
+    public long getVersion() { return version; }
 }

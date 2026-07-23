@@ -21,6 +21,16 @@ public class SeatInventory {
     protected SeatInventory() {
     }
 
+    public static SeatInventory active(UUID id, String seatNumber, String siteId, String projectId) {
+        SeatInventory seat = new SeatInventory();
+        seat.id = id; seat.seatNumber = seatNumber; seat.siteId = siteId; seat.projectId = projectId; seat.active = true;
+        return seat;
+    }
+
+    public void refresh(String seatNumber, String siteId, String projectId) {
+        this.seatNumber = seatNumber; this.siteId = siteId; this.projectId = projectId; this.active = true;
+    }
+
     public UUID getId() {
         return id;
     }

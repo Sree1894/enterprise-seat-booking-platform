@@ -1,6 +1,7 @@
 package com.enterprise.seatbooking.api;
 
 import com.enterprise.seatbooking.application.BookingNotFoundException;
+import com.enterprise.seatbooking.application.BookingConflictException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -16,6 +17,13 @@ public class ApiExceptionHandler {
         detail.setTitle("Booking not found");
         detail.setInstance(URI.create(request.getRequestURI()));
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(detail);
+    }
+
+    @ExceptionHandler(BookingConflictException.class)
+    ResponseEntity<ProblemDetail> conflict(BookingConflictException ex, HttpServletRequest request) {
+        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        detail.setTitle("Booking conflict"); detail.setInstance(URI.create(request.getRequestURI()));
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(detail);
     }
 
     @ExceptionHandler({MethodArgumentNotValidException.class, IllegalArgumentException.class})

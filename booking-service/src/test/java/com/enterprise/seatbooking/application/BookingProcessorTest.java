@@ -26,7 +26,7 @@ class BookingProcessorTest {
         bookings=mock(BookingRepository.class); seats=mock(SeatInventoryRepository.class);
         reservations=mock(SeatReservationRepository.class); outbox=mock(OutboxRepository.class);
         processor=new BookingProcessor(bookings,seats,reservations,outbox,new ObjectMapper(),
-                Clock.fixed(now,ZoneOffset.UTC),mock(PlatformTransactionManager.class),5);
+                Clock.fixed(now,ZoneOffset.UTC),mock(PlatformTransactionManager.class),5,120);
     }
 
     @Test void confirmsWhenAnEligibleSeatCanBeReserved() {

@@ -5,6 +5,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.List;
 
 public interface SeatReservationRepository extends org.springframework.data.repository.Repository<com.enterprise.seatbooking.domain.Booking, UUID> {
     @Modifying @Transactional
@@ -15,4 +16,7 @@ public interface SeatReservationRepository extends org.springframework.data.repo
     @Modifying @Transactional
     @Query(value="DELETE FROM seat_reservations WHERE booking_id=:bookingId", nativeQuery=true)
     void release(@Param("bookingId") UUID bookingId);
+
+    @Query(value="SELECT BIN_TO_UUID(seat_id) FROM seat_reservations WHERE booking_date=:date AND slot IN (:slots)", nativeQuery=true)
+    List<String> reservedSeats(@Param("date") LocalDate date, @Param("slots") List<String> slots);
 }

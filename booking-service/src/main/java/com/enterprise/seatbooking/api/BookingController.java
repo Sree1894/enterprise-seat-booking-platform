@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.UUID;
+import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/bookings")
@@ -33,5 +35,37 @@ public class BookingController {
     @GetMapping("/{bookingId}")
     public BookingStatusResponse status(@PathVariable UUID bookingId) {
         return BookingStatusResponse.from(service.get(bookingId));
+    }
+
+    @GetMapping
+    public List<BookingStatusResponse> employeeBookings(@RequestParam String employeeId) {
+        return service.employeeBookings(employeeId).stream().map(BookingStatusResponse::from).toList();
+    }
+
+    @GetMapping("/available-seats")
+    public List<AvailableSeatResponse> availableSeats(@RequestParam String employeeId, @RequestParam String projectId,
+            @RequestParam LocalDate date, @RequestParam CreateBookingRequest.BookingSlot slot) {
+        return service.availableSeats(employeeId, projectId, date, slot).stream().map(seat ->
+                new AvailableSeatResponse(seat.id(), seat.seatNumber(), seat.seatCode(), seat.facilityId(),
+                        seat.facilityName(), seat.blockName(), seat.floorName(), seat.zoneName(),
+                        seat.projectCode(), seat.projectName())).toList();
+    }
+
+    @GetMapping("/floor-seats")
+    public List<FloorSeatResponse> floorSeats(@RequestParam String employeeId, @RequestParam String projectId,
+            @RequestParam LocalDate date, @RequestParam CreateBookingRequest.BookingSlot slot) {
+        return service.floorSeats(employeeId, projectId, date, slot);
+    }
+
+    @PutMapping("/{bookingId}")
+    public ResponseEntity<BookingAcceptedResponse> modify(@PathVariable UUID bookingId, @Valid @RequestBody ModifyBookingRequest request) {
+        Booking booking = service.modify(bookingId, request);
+        return ResponseEntity.accepted().body(new BookingAcceptedResponse(booking.getId(), booking.getStatus(),
+                "Booking modification accepted for asynchronous processing"));
+    }
+
+    @DeleteMapping("/{bookingId}")
+    public BookingStatusResponse cancel(@PathVariable UUID bookingId, @RequestParam String employeeId) {
+        return BookingStatusResponse.from(service.cancel(bookingId, employeeId));
     }
 }

@@ -13,6 +13,6 @@ public record CreateBookingRequest(
         @NotBlank String siteId,
         @NotNull @FutureOrPresent LocalDate bookingDate,
         @NotNull BookingSlot slot,
-        UUID preferredSeatId) {
+        @NotNull UUID preferredSeatId) {
     public enum BookingSlot { FULL_DAY, MORNING, AFTERNOON }
 }

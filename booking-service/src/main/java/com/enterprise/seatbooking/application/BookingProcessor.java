@@ -24,11 +24,13 @@ public class BookingProcessor {
     private final ObjectMapper json;
     private final Clock clock;
     private final int maxAttempts;
+    private final Duration holdDuration;
     private final TransactionTemplate transactions;
 
     public BookingProcessor(BookingRepository bookings, SeatInventoryRepository seats, SeatReservationRepository reservations,
                             OutboxRepository outbox, ObjectMapper json, Clock clock, PlatformTransactionManager transactionManager,
-                            @Value("${booking.processing.max-attempts:5}") int maxAttempts) {
+                            @Value("${booking.processing.max-attempts:5}") int maxAttempts,
+                            @Value("${booking.processing.hold-duration-seconds:120}") long holdDurationSeconds) {
         this.bookings = bookings;
         this.seats = seats;
         this.reservations = reservations;
@@ -36,6 +38,7 @@ public class BookingProcessor {
         this.json = json;
         this.clock = clock;
         this.maxAttempts = maxAttempts;
+        this.holdDuration = Duration.ofSeconds(holdDurationSeconds);
         this.transactions = new TransactionTemplate(transactionManager);
     }
 
@@ -55,6 +58,11 @@ public class BookingProcessor {
     public void process(UUID id) {
         Booking b = bookings.lockById(id).orElseThrow();
         if (b.getStatus() != BookingStatus.RECEIVED) return;
+        if (b.getCreatedAt().plus(holdDuration).isBefore(clock.instant())) {
+            b.expire(clock.instant());
+            event(b, "BookingExpired");
+            return;
+        }
         b.processing(clock.instant());
         var candidates = seats.candidates(b.getSiteId(), b.getProjectId(), b.getPreferredSeatId(), PageRequest.of(0, 100));
         for (SeatInventory seat : candidates) {

@@ -2,6 +2,9 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './layouts/AppShell';
 import { LoadingState } from './components/StateViews';
+import { useAuth } from './context/AuthContext';
+import { LoginPage } from './features/auth/LoginPage';
+import { EmployeeBookingPage } from './features/employee/EmployeeBookingPage';
 
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })));
 const OrganizationsPage = lazy(() => import('./features/organizations/OrganizationsPage').then(m => ({ default: m.OrganizationsPage })));
@@ -12,5 +15,8 @@ const OperationsPage = lazy(() => import('./features/operations/OperationsPage')
 const AllocationsPage = lazy(() => import('./features/allocations/AllocationsPage').then(m => ({ default: m.AllocationsPage })));
 
 export default function App() {
+  const auth = useAuth();
+  if (!auth.user) return <LoginPage />;
+  if (auth.user.role === 'EMPLOYEE') return <EmployeeBookingPage />;
   return <AppShell><Suspense fallback={<LoadingState label="Opening admin module…" />}><Routes><Route path="/" element={<DashboardPage />} /><Route path="/organizations" element={<OrganizationsPage />} /><Route path="/workplaces" element={<WorkplacesPage />} /><Route path="/seats" element={<SeatsPage />} /><Route path="/odcs" element={<OdcPage />} /><Route path="/allocations" element={<AllocationsPage />} /><Route path="/operations" element={<OperationsPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Suspense></AppShell>;
 }
