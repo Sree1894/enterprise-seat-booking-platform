@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Admin Service" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="admin-service" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.enterprise.seatadmin.AdminServiceApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
