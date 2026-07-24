@@ -76,6 +76,19 @@ public class SeatEntity extends BaseEntity {
         return zoneId;
     }
 
+    public Double getX() {
+        return x;
+    }
+
+    public Double getY() {
+        return y;
+    }
+
+    public void updatePosition(Double x, Double y) {
+        this.x = x;
+        this.y = y;
+    }
+
     public void changeStatus(String target) {
         status = target;
         if (java.util.Set.of("INACTIVE", "MAINTENANCE", "RETIRED").contains(target)) bookable = false;

@@ -35,7 +35,7 @@ class BookingApplicationServiceTest {
         when(repository.countActive("E1001", LocalDate.of(2026,7,23), null)).thenReturn(0L);
         UUID seatId = UUID.randomUUID();
         var seat = new AdminSeatClient.AdminSeat(seatId, "1", "CITI-001", FACILITY_ID, "Facility",
-                "Block", "Floor", "Zone", "CITI", "Citi Banking");
+                "Block", "Floor", "Zone", "CITI", "Citi Banking", 25.0, 40.0, "/floor-plans/crest-4th-floor.jpg");
         when(adminSeats.requireEligibleSeat(eq("E1001"), eq("P100"), any(), any())).thenReturn(seat);
         when(inventory.findById(seatId)).thenReturn(Optional.empty());
         when(repository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));

@@ -82,7 +82,11 @@ public final class WorkplaceModels {
     }
 
     public record SeatView(UUID id, String seatNumber, String seatCode, String status, boolean bookable,
-                           UUID facilityId, UUID floorId, UUID zoneId, long version) {
+                           UUID facilityId, UUID floorId, UUID zoneId, Double x, Double y, long version) {
+    }
+
+    public record SeatPositionRequest(@NotNull @DecimalMin("0.0") @DecimalMax("100.0") Double x,
+                                      @NotNull @DecimalMin("0.0") @DecimalMax("100.0") Double y) {
     }
 
     public record SeatInventoryView(UUID id, String seatNumber, String seatCode, String seatType, String status,
@@ -92,6 +96,6 @@ public final class WorkplaceModels {
                                     UUID floorId, String floorName, UUID zoneId, String zoneName, String zoneType,
                                     String classification, String allocationStatus, UUID projectId, String projectCode,
                                     String projectName, String allocationType, LocalDate allocationFrom,
-                                    LocalDate allocationTo, long version) {
+                                    LocalDate allocationTo, Double x, Double y, String mapAssetUri, long version) {
     }
 }

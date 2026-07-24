@@ -4,6 +4,7 @@ export interface BookingSeat {
   id: string; seatNumber: string; seatCode: string; facilityId: string; facilityName: string;
   blockName: string; floorName: string; zoneName: string; projectCode: string; projectName: string;
   availabilityStatus?: 'AVAILABLE' | 'BOOKED' | 'HELD'; selectable?: boolean;
+  x?: number; y?: number; mapAssetUri?: string;
 }
 
 export interface EmployeeBooking {

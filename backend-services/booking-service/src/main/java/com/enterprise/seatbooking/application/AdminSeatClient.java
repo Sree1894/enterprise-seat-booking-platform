@@ -35,5 +35,6 @@ public class AdminSeatClient {
     public record AdminResponse<T>(boolean success, T data) {}
     public record AdminPage<T>(List<T> content, long totalElements) {}
     public record AdminSeat(UUID id, String seatNumber, String seatCode, UUID facilityId, String facilityName,
-                            String blockName, String floorName, String zoneName, String projectCode, String projectName) {}
+                            String blockName, String floorName, String zoneName, String projectCode, String projectName,
+                            Double x, Double y, String mapAssetUri) {}
 }

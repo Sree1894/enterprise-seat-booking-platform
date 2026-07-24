@@ -25,6 +25,7 @@ export const adminApi = {
   previewSeats: async (floorId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Seat[]>>(`/floors/${floorId}/seats/bulk-preview`, body)),
   generateSeats: async (floorId: string, body: Record<string, unknown>) => data(await api.post<ApiResponse<Seat[]>>(`/floors/${floorId}/seats/bulk`, body)),
   changeSeatStatus: async (seat: Seat, action: 'activate' | 'deactivate' | 'retire') => data(await api.post<ApiResponse<Seat>>(`/seats/${seat.id}/${action}`, undefined, { headers: { 'If-Match': seat.version } })),
+  updateSeatPosition: async (seat: SeatInventoryItem, x: number, y: number) => data(await api.put<ApiResponse<Seat>>(`/seats/${seat.id}/position`, { x, y }, { headers: { 'If-Match': seat.version } })),
   submitJob: async (path: 'hr-syncs' | 'seat-capacity/exports' | 'audit-exports' | 'seat-imports' | 'odc-merges', parameters: Record<string, unknown>) => data(await api.post<ApiResponse<AdminJob>>(`/${path}`, { parameters })),
   getJob: async (id: string) => data(await api.get<ApiResponse<AdminJob>>(`/admin-jobs/${id}`)),
   cancelJob: async (id: string) => data(await api.post<ApiResponse<AdminJob>>(`/admin-jobs/${id}/cancel`)),

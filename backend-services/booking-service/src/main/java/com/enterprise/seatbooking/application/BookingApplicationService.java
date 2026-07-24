@@ -135,7 +135,7 @@ public class BookingApplicationService {
                     return new com.enterprise.seatbooking.api.FloorSeatResponse(
                             seat.id(), seat.seatNumber(), seat.seatCode(), seat.facilityId(), seat.facilityName(),
                             seat.blockName(), seat.floorName(), seat.zoneName(), seat.projectCode(), seat.projectName(),
-                            status, "AVAILABLE".equals(status));
+                            status, "AVAILABLE".equals(status), seat.x(), seat.y(), seat.mapAssetUri());
                 }).toList();
     }
 

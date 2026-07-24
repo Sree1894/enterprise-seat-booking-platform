@@ -213,6 +213,14 @@ public class WorkplaceService {
         return seat(e);
     }
 
+    @Transactional
+    public SeatView updateSeatPosition(UUID id, SeatPositionRequest request, long expectedVersion) {
+        SeatEntity e = seatEntity(id);
+        checkVersion(e.getVersion(), expectedVersion);
+        e.updatePosition(request.x(), request.y());
+        return seat(e);
+    }
+
     private void checkVersion(long actual, long expected) {
         if (actual != expected) throw new Exceptions.Conflict("Resource was modified by another administrator");
     }
@@ -267,7 +275,12 @@ public class WorkplaceService {
     }
 
     private ResourceView floor(FloorEntity e) {
-        return new ResourceView(e.getId(), e.getCode(), e.getName(), "FLOOR", e.getStatus(), e.getVersion(), Map.of("blockId", e.getBlockId(), "floorNumber", Objects.toString(e.getNumber(), ""), "displayOrder", e.getDisplayOrder()));
+        Map<String,Object> attributes = new HashMap<>();
+        attributes.put("blockId", e.getBlockId());
+        attributes.put("floorNumber", Objects.toString(e.getNumber(), ""));
+        attributes.put("displayOrder", e.getDisplayOrder());
+        if (e.getMapAssetUri() != null) attributes.put("mapAssetUri", e.getMapAssetUri());
+        return new ResourceView(e.getId(), e.getCode(), e.getName(), "FLOOR", e.getStatus(), e.getVersion(), attributes);
     }
 
     private ResourceView zone(ZoneEntity e) {
@@ -275,6 +288,6 @@ public class WorkplaceService {
     }
 
     private SeatView seat(SeatEntity e) {
-        return new SeatView(e.getId(), e.getNumber(), e.getCode(), e.getStatus(), e.isBookable(), e.getFacilityId(), e.getFloorId(), e.getZoneId(), e.getVersion());
+        return new SeatView(e.getId(), e.getNumber(), e.getCode(), e.getStatus(), e.isBookable(), e.getFacilityId(), e.getFloorId(), e.getZoneId(), e.getX(), e.getY(), e.getVersion());
     }
 }

@@ -17,7 +17,7 @@ export interface CapacityRow {
 }
 export interface Seat {
   id: string; seatNumber: string; seatCode: string; status: string; bookable: boolean;
-  facilityId: string; floorId: string; zoneId?: string; version: number;
+  facilityId: string; floorId: string; zoneId?: string; x?: number; y?: number; version: number;
 }
 export interface AdminJob {
   jobId: string; type: string; status: string; requestedBy: string; result?: string; error?: string;
@@ -27,7 +27,8 @@ export interface SeatInventoryItem {
   locationId: string; locationName: string; facilityId: string; facilityName: string; blockId: string; blockName: string;
   floorId: string; floorName: string; zoneId?: string; zoneName: string; zoneType: string; classification: string;
   allocationStatus: 'ALLOCATED' | 'UNALLOCATED'; projectId?: string; projectCode?: string; projectName?: string;
-  allocationType?: string; allocationFrom?: string; allocationTo?: string; version: number;
+  allocationType?: string; allocationFrom?: string; allocationTo?: string;
+  x?: number; y?: number; mapAssetUri?: string; version: number;
 }
 export interface Project { id: string; organizationId: string; code: string; name: string; costCenter?: string; status: string; startDate?: string; endDate?: string; version: number }
 export interface AllocationPreview { valid: boolean; requestedSeats: number; conflictingSeatCodes: string[]; unavailableSeatCodes: string[] }

@@ -52,6 +52,7 @@ public class FloorEntity extends BaseEntity {
         return number;
     }
     public int getDisplayOrder() { return displayOrder; }
+    public String getMapAssetUri() { return mapAssetUri; }
 
     public String getStatus() {
         return status;

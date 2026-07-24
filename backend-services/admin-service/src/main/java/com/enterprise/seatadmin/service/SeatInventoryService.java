@@ -55,9 +55,10 @@ public class SeatInventoryService {
                   CASE WHEN l.status<>'ACTIVE' OR st.status<>'ACTIVE' OR b.status<>'ACTIVE' OR f.status<>'ACTIVE' OR (z.id IS NOT NULL AND z.status<>'ACTIVE') THEN 'UNAVAILABLE' ELSE s.status END effective_status,
                   (s.bookable=TRUE AND s.status='ACTIVE' AND l.status='ACTIVE' AND st.status='ACTIVE' AND b.status='ACTIVE' AND f.status='ACTIVE' AND (z.id IS NULL OR z.status='ACTIVE')) effective_bookable,
                   l.id location_id,l.name location_name,st.id facility_id,st.name facility_name,b.id block_id,b.name block_name,
-                  f.id floor_id,f.name floor_name,z.id zone_id,COALESCE(z.name,'Unzoned') zone_name,COALESCE(z.zone_type,'GENERAL') zone_type,
+                  f.id floor_id,f.name floor_name,f.map_asset_uri,z.id zone_id,COALESCE(z.name,'Unzoned') zone_name,COALESCE(z.zone_type,'GENERAL') zone_type,
                   CASE WHEN pa.id IS NULL THEN 'UNALLOCATED' ELSE 'ALLOCATED' END allocation_status,
-                  p.id project_id,p.project_code,p.name project_name,pa.allocation_type,pa.effective_from allocation_from,pa.effective_to allocation_to,s.version
+                  p.id project_id,p.project_code,p.name project_name,pa.allocation_type,pa.effective_from allocation_from,pa.effective_to allocation_to,
+                  s.x_coordinate,s.y_coordinate,s.version
                 """ + filters + " ORDER BY l.name,st.name,b.name,f.display_order,z.name,s.seat_number LIMIT :limit OFFSET :offset";
         List<SeatInventoryView> content = jdbc.query(sql, params, (rs, row) -> {
             String type = rs.getString("zone_type"); String zoneName = rs.getString("zone_name");
@@ -69,7 +70,9 @@ public class SeatInventoryService {
                     rs.getObject("floor_id", UUID.class), rs.getString("floor_name"), rs.getObject("zone_id", UUID.class),
                     zoneName, type, classification, rs.getString("allocation_status"), rs.getObject("project_id", UUID.class),
                     rs.getString("project_code"), rs.getString("project_name"), rs.getString("allocation_type"),
-                    rs.getObject("allocation_from", LocalDate.class), rs.getObject("allocation_to", LocalDate.class), rs.getLong("version"));
+                    rs.getObject("allocation_from", LocalDate.class), rs.getObject("allocation_to", LocalDate.class),
+                    rs.getObject("x_coordinate", Double.class), rs.getObject("y_coordinate", Double.class),
+                    rs.getString("map_asset_uri"), rs.getLong("version"));
         });
         int totalPages = size == 0 ? 0 : (int) Math.ceil((double) total / size);
         return new PageResponse<>(content, page, size, total, totalPages, page + 1 >= totalPages);

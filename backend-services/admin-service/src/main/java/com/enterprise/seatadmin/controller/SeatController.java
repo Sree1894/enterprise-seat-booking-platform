@@ -95,4 +95,10 @@ public class SeatController {
         };
         return ApiResponses.ok(service.changeSeatStatus(id, s, version), r);
     }
+
+    @PutMapping("/seats/{id}/position")
+    ResponseEntity<ApiResponse<SeatView>> position(@PathVariable UUID id, @Valid @RequestBody SeatPositionRequest body,
+            @RequestHeader("If-Match") long version, HttpServletRequest request) {
+        return ApiResponses.ok(service.updateSeatPosition(id, body, version), request);
+    }
 }
