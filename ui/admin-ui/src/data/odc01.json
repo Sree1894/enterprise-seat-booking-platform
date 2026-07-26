@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "odc-01",
+  "name": "ODC 01",
+  "context": {
+    "organization": "Helios Redesign",
+    "building": "Chennai Campus · Tower B",
+    "floor": "Level 4"
+  },
+  "boundary": {
+    "type": "polygon",
+    "points": [[0.03, 0.04], [0.97, 0.04], [0.97, 0.96], [0.03, 0.96]]
+  },
+  "entrances": [
+    { "id": "entry-west", "edge": "left", "position": 0.57 },
+    { "id": "entry-east-upper", "edge": "right", "position": 0.24 },
+    { "id": "entry-east-middle", "edge": "right", "position": 0.38 },
+    { "id": "entry-east-lower", "edge": "right", "position": 0.52 }
+  ],
+  "features": [
+    { "id": "planter-east", "type": "planter", "position": [0.64, 0.06], "size": [0.042, 0.46], "label": "PLANTED DIVIDER" },
+    { "id": "collab-east", "type": "collaboration", "position": [0.69, 0.06], "size": [0.17, 0.46], "label": "ZOOM" }
+  ],
+  "pods": [
+    {
+      "id": "pod-a1",
+      "label": "A1",
+      "position": [0.06, 0.075],
+      "size": [0.25, 0.415],
+      "orientation": "vertical",
+      "rows": 6,
+      "seatStart": 1
+    },
+    {
+      "id": "pod-a2",
+      "label": "A2",
+      "position": [0.32, 0.075],
+      "size": [0.25, 0.415],
+      "orientation": "vertical",
+      "rows": 6,
+      "seatStart": 13
+    },
+    {
+      "id": "pod-b",
+      "label": "B",
+      "position": [0.07, 0.65],
+      "size": [0.20, 0.27],
+      "orientation": "vertical",
+      "rows": 4,
+      "seatStart": 25
+    },
+    {
+      "id": "pod-c",
+      "label": "C",
+      "position": [0.29, 0.65],
+      "size": [0.20, 0.27],
+      "orientation": "vertical",
+      "rows": 4,
+      "seatStart": 33
+    },
+    {
+      "id": "pod-d",
+      "label": "D",
+      "position": [0.51, 0.65],
+      "size": [0.20, 0.27],
+      "orientation": "vertical",
+      "rows": 4,
+      "seatStart": 41
+    }
+  ]
+}

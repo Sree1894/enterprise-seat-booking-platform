@@ -4,9 +4,11 @@ import { useState } from 'react';
 import type { BookingSeat } from '../api/bookingApi';
 
 const crestMap = '/floor-plans/crest-4th-floor.jpg';
+const ascendasChennaiMap = '/floor-plans/ascendas-chennai-4th-floor.png';
 
 export function floorMapFor(facility: string, floor: string, configured?: string) {
   if (configured) return configured;
+  if (facility.toLowerCase().includes('ascendas') && /(^|\D)4(th)?(\D|$)/i.test(floor)) return ascendasChennaiMap;
   return facility.toLowerCase().includes('crest') && /(^|\D)4(th)?(\D|$)/i.test(floor) ? crestMap : undefined;
 }
 

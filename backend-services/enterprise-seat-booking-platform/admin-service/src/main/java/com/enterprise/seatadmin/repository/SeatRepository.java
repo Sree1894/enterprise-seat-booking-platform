@@ -1,0 +1,3 @@
+package com.enterprise.seatadmin.repository;
+import com.enterprise.seatadmin.entity.SeatEntity;import org.springframework.data.domain.*;import org.springframework.data.jpa.repository.*;import org.springframework.data.repository.query.Param;import java.util.*;
+public interface SeatRepository extends JpaRepository<SeatEntity,UUID>{Page<SeatEntity> findByFloorId(UUID id,Pageable p);Optional<SeatEntity> findByCode(String code);Optional<SeatEntity> findByQrIdentifier(String qr);boolean existsByFacilityIdAndNumber(UUID site,String number);@Query("select s.number from SeatEntity s where s.facilityId=:facilityId")List<String> numbersByFacilityId(@Param("facilityId")UUID facilityId);}

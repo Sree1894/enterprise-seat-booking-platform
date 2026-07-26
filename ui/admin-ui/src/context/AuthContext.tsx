@@ -20,13 +20,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     login(email, password, role) {
       const normalized = email.trim().toLowerCase();
+      const employee = normalized === 'kumar@gmail.com' && password === '123456'
+        ? { name: 'Kumar', projectCode: 'CITI' }
+        : normalized === 'john@gmail.com' && password === 'qwerty'
+          ? { name: 'Employee 1', projectCode: 'CALIBO' }
+          : undefined;
       const authenticated = role === 'ADMIN'
         ? normalized === 'admin@gmail.com' && password === '1234'
-        : normalized === 'kumar@gmail.com' && password === '123456';
+        : !!employee;
       if (!authenticated) return false;
       const next: AuthUser = role === 'ADMIN'
         ? { email: normalized, role, name: 'Facility Admin' }
-        : { email: normalized, role, name: 'Kumar', projectCode: 'CITI' };
+        : { email: normalized, role, name: employee!.name, projectCode: employee!.projectCode };
       sessionStorage.setItem(storageKey, JSON.stringify(next)); setUser(next); return true;
     },
     logout() { sessionStorage.removeItem(storageKey); setUser(null); },

@@ -1,0 +1,5 @@
+ALTER TABLE zones
+    MODIFY COLUMN map_x DOUBLE,
+    MODIFY COLUMN map_y DOUBLE,
+    MODIFY COLUMN map_width DOUBLE,
+    MODIFY COLUMN map_height DOUBLE;
